@@ -176,6 +176,169 @@ class AddAdditionalTemplateToBlockOutputTest extends TestCase
         $this->assertNull($block->getData('additional_template_name'));
     }
 
+    public function testIgnoresNonDataObjectTransport(): void
+    {
+        $block = $this->createTemplateMock('Foo_Bar::a.phtml');
+        $block->expects($this->never())->method('fetchView');
+        $observer = new Observer(['block' => $block, 'transport' => ['html' => '<p>main</p>']]);
+
+        (new AddAdditionalTemplateToBlockOutput())->execute($observer);
+    }
+
+    public function testEmptyArrayDoesNothing(): void
+    {
+        $block = $this->createTemplateMock([]);
+        $block->expects($this->never())->method('fetchView');
+
+        $this->assertSame('<p>main</p>', $this->render($block, '<p>main</p>'));
+    }
+
+    public function testInvalidStringIsIgnored(): void
+    {
+        $block = $this->createTemplateMock('a.phtml');
+        $block->expects($this->never())->method('fetchView');
+
+        $this->assertSame('<p>main</p>', $this->render($block, '<p>main</p>'));
+    }
+
+    /**
+     * @dataProvider getTemplateIdentifiers
+     */
+    public function testValidTemplateIdentifiers(string $identifier, bool $isValid): void
+    {
+        $block = $this->createBlock(['x' => ['template' => $identifier]]);
+
+        $this->assertSame('<p>main</p>' . ($isValid ? '[' . $identifier . ']' : ''), $this->render($block, '<p>main</p>'));
+        $this->assertSame($isValid ? ['x'] : [], $this->renderedNames);
+    }
+
+    public static function getTemplateIdentifiers(): array
+    {
+        return [
+            'subfolders' => ['Foo_Bar::a/b/c.phtml', true],
+            'hyphen' => ['Foo_Bar::a-b.phtml', true],
+            'underscore' => ['Foo_Bar::a_b.phtml', true],
+            'digits' => ['Foo2_Bar3::4.phtml', true],
+            'adjacent dots' => ['Foo_Bar::a..b.phtml', false],
+            'missing module separator' => ['FooBar::a.phtml', false],
+        ];
+    }
+
+    /**
+     * @dataProvider getRenderWhenEmptyValues
+     */
+    public function testRenderWhenEmptyValues(bool|string $value, bool $renders): void
+    {
+        $block = $this->createBlock(['x' => ['template' => 'Foo_Bar::a.phtml', 'render_when_empty' => $value]]);
+
+        $this->assertSame($renders ? '[Foo_Bar::a.phtml]' : '', $this->render($block, ''));
+        $this->assertSame($renders ? ['x'] : [], $this->renderedNames);
+    }
+
+    public static function getRenderWhenEmptyValues(): array
+    {
+        return [
+            'boolean true' => [true, true],
+            'string one' => ['1', true],
+            'string true' => ['true', true],
+            'string yes' => ['yes', true],
+            'boolean false' => [false, false],
+            'string zero' => ['0', false],
+            'string no' => ['no', false],
+            'empty string' => ['', false],
+        ];
+    }
+
+    public function testNullByteOnlyOutputCountsAsEmpty(): void
+    {
+        $block = $this->createTemplateMock(['x' => ['template' => 'Foo_Bar::a.phtml']]);
+        $block->expects($this->never())->method('fetchView');
+
+        $this->assertSame("\x00 ", $this->render($block, "\x00 "));
+    }
+
+    public function testNullHtmlInTransport(): void
+    {
+        $block = $this->createBlock([
+            'normal' => ['template' => 'Foo_Bar::a.phtml'],
+            'opted-in' => ['template' => 'Foo_Bar::b.phtml', 'render_when_empty' => true],
+        ]);
+        $transport = new DataObject();
+        $observer = new Observer(['block' => $block, 'transport' => $transport]);
+
+        (new AddAdditionalTemplateToBlockOutput())->execute($observer);
+
+        $this->assertSame('[Foo_Bar::b.phtml]', $transport->getData('html'));
+        $this->assertSame(['opted-in'], $this->renderedNames);
+    }
+
+    public function testNestWithEmptyAdditionalOutput(): void
+    {
+        $block = $this->createTemplateMock(['x' => ['template' => 'Foo_Bar::n.phtml', 'position' => 'nest']]);
+        $block->method('getTemplateFile')->willReturnArgument(0);
+        $block->expects($this->once())->method('fetchView')->willReturn('');
+
+        $this->assertSame('<div>main</div>', $this->render($block, '<div>main</div>'));
+    }
+
+    public function testTemplateIdIsPassedToGetTemplateFile(): void
+    {
+        $block = $this->createTemplateMock([
+            'a' => ['template' => 'Foo_Bar::a.phtml'],
+            'b' => ['template' => 'Foo_Bar::b.phtml'],
+        ]);
+        $identifiers = [];
+        $block->expects($this->exactly(2))->method('getTemplateFile')->willReturnCallback(
+            static function (string $identifier) use (&$identifiers): string {
+                $identifiers[] = $identifier;
+                return $identifier;
+            }
+        );
+        $block->method('fetchView')->willReturnArgument(0);
+
+        $this->render($block, '<p>main</p>');
+
+        $this->assertSame(['Foo_Bar::a.phtml', 'Foo_Bar::b.phtml'], $identifiers);
+    }
+
+    public function testTransportUnchangedWhenRenderingFails(): void
+    {
+        $block = $this->createTemplateMock([
+            'a' => ['template' => 'Foo_Bar::a.phtml'],
+            'b' => ['template' => 'Foo_Bar::b.phtml'],
+        ]);
+        $block->method('getTemplateFile')->willReturnArgument(0);
+        $failure = new \RuntimeException('fail');
+        $block->expects($this->exactly(2))->method('fetchView')->willReturnCallback(
+            static function (string $file) use ($failure): string {
+                if ($file === 'Foo_Bar::b.phtml') {
+                    throw $failure;
+                }
+
+                return '[' . $file . ']';
+            }
+        );
+        $transport = new DataObject(['html' => '<p>main</p>']);
+        $observer = new Observer(['block' => $block, 'transport' => $transport]);
+
+        try {
+            (new AddAdditionalTemplateToBlockOutput())->execute($observer);
+            $this->fail('Expected exception');
+        } catch (\RuntimeException $exception) {
+            $this->assertSame($failure, $exception);
+        }
+
+        $this->assertSame('<p>main</p>', $transport->getData('html'));
+    }
+
+    public function testNumericItemKeysAreUsedAsName(): void
+    {
+        $block = $this->createBlock([['template' => 'Foo_Bar::a.phtml']]);
+
+        $this->assertSame('<p>main</p>[Foo_Bar::a.phtml]', $this->render($block, '<p>main</p>'));
+        $this->assertSame([0], $this->renderedNames);
+    }
+
     private function render(AbstractBlock $block, string $html): string
     {
         $transport = new DataObject(['html' => $html]);
@@ -188,17 +351,23 @@ class AddAdditionalTemplateToBlockOutputTest extends TestCase
     private function createBlock(mixed $additionalTemplates): Template&MockObject
     {
         $this->renderedNames = [];
-        $block = $this->getMockBuilder(Template::class)
-            ->disableOriginalConstructor()
-            ->onlyMethods(['fetchView', 'getTemplateFile'])
-            ->getMock();
-
-        $block->setData('additional_templates', $additionalTemplates);
+        $block = $this->createTemplateMock($additionalTemplates);
         $block->method('getTemplateFile')->willReturnArgument(0);
         $block->method('fetchView')->willReturnCallback(function (string $file) use ($block) {
             $this->renderedNames[] = $block->getData('additional_template_name');
             return '[' . $file . ']';
         });
+
+        return $block;
+    }
+
+    private function createTemplateMock(mixed $additionalTemplates): Template&MockObject
+    {
+        $block = $this->getMockBuilder(Template::class)
+            ->disableOriginalConstructor()
+            ->onlyMethods(['fetchView', 'getTemplateFile'])
+            ->getMock();
+        $block->setData('additional_templates', $additionalTemplates);
 
         return $block;
     }
