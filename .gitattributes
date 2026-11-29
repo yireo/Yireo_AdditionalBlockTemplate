@@ -5,3 +5,4 @@
 /.module.ini export-ignore
 /MODULE.json export-ignore
 /.yireo-extension-builder.json export-ignore
+/hersir-additional.sh export-ignore

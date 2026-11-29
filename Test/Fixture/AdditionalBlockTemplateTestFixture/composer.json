@@ -1,0 +1,15 @@
+{
+    "name": "yireo/magento2-additional-block-template-test-fixture",
+    "version": "1.0.0",
+    "description": "Layout and template fixtures for Yireo_AdditionalBlockTemplate Playwright tests. Do not install in production.",
+    "type": "magento2-module",
+    "require": {
+        "yireo/magento2-additional-block-template": "*"
+    },
+    "license": "OSL-3.0",
+    "autoload": {
+        "files": [
+            "registration.php"
+        ]
+    }
+}

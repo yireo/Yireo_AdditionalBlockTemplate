@@ -1,0 +1,57 @@
+<?xml version="1.0"?>
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <body>
+        <referenceBlock name="copyright">
+            <arguments>
+                <argument name="additional_templates" xsi:type="array">
+                    <item name="abt-before" xsi:type="array">
+                        <item name="template" xsi:type="string">Yireo_AdditionalBlockTemplateTestFixture::marker/before.phtml</item>
+                        <item name="position" xsi:type="string">before</item>
+                    </item>
+                    <item name="abt-after" xsi:type="array">
+                        <item name="template" xsi:type="string">Yireo_AdditionalBlockTemplateTestFixture::marker/after.phtml</item>
+                        <item name="position" xsi:type="string">after</item>
+                    </item>
+                    <item name="abt-nest" xsi:type="array">
+                        <item name="template" xsi:type="string">Yireo_AdditionalBlockTemplateTestFixture::marker/nest.phtml</item>
+                        <item name="position" xsi:type="string">nest</item>
+                    </item>
+                    <item name="abt-invalid-path" xsi:type="array">
+                        <item name="template" xsi:type="string">Yireo_AdditionalBlockTemplateTestFixture::marker/../marker/after.phtml</item>
+                        <item name="position" xsi:type="string">after</item>
+                    </item>
+                    <item name="abt-invalid-position" xsi:type="array">
+                        <item name="template" xsi:type="string">Yireo_AdditionalBlockTemplateTestFixture::marker/nest.phtml</item>
+                        <item name="position" xsi:type="string">nested</item>
+                    </item>
+                </argument>
+            </arguments>
+        </referenceBlock>
+        <referenceBlock name="footer-copyright">
+            <arguments>
+                <argument name="additional_templates" xsi:type="array">
+                    <item name="abt-before" xsi:type="array">
+                        <item name="template" xsi:type="string">Yireo_AdditionalBlockTemplateTestFixture::marker/before.phtml</item>
+                        <item name="position" xsi:type="string">before</item>
+                    </item>
+                    <item name="abt-after" xsi:type="array">
+                        <item name="template" xsi:type="string">Yireo_AdditionalBlockTemplateTestFixture::marker/after.phtml</item>
+                        <item name="position" xsi:type="string">after</item>
+                    </item>
+                    <item name="abt-nest" xsi:type="array">
+                        <item name="template" xsi:type="string">Yireo_AdditionalBlockTemplateTestFixture::marker/nest.phtml</item>
+                        <item name="position" xsi:type="string">nest</item>
+                    </item>
+                    <item name="abt-invalid-path" xsi:type="array">
+                        <item name="template" xsi:type="string">Yireo_AdditionalBlockTemplateTestFixture::marker/../marker/after.phtml</item>
+                        <item name="position" xsi:type="string">after</item>
+                    </item>
+                    <item name="abt-invalid-position" xsi:type="array">
+                        <item name="template" xsi:type="string">Yireo_AdditionalBlockTemplateTestFixture::marker/nest.phtml</item>
+                        <item name="position" xsi:type="string">nested</item>
+                    </item>
+                </argument>
+            </arguments>
+        </referenceBlock>
+    </body>
+</page>

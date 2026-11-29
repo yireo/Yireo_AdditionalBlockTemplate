@@ -1,0 +1,31 @@
+<?xml version="1.0"?>
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <body>
+        <referenceContainer name="content">
+            <block class="Magento\Framework\View\Element\Template"
+                   name="abt.fixture.string"
+                   template="Yireo_AdditionalBlockTemplateTestFixture::main.phtml">
+                <arguments>
+                    <argument name="additional_templates" xsi:type="string">Yireo_AdditionalBlockTemplateTestFixture::marker/after.phtml</argument>
+                </arguments>
+            </block>
+            <block class="Magento\Framework\View\Element\Template"
+                   name="abt.fixture.empty"
+                   template="Yireo_AdditionalBlockTemplateTestFixture::empty.phtml">
+                <arguments>
+                    <argument name="additional_templates" xsi:type="array">
+                        <item name="abt-render-when-empty" xsi:type="array">
+                            <item name="template" xsi:type="string">Yireo_AdditionalBlockTemplateTestFixture::marker/after.phtml</item>
+                            <item name="position" xsi:type="string">after</item>
+                            <item name="render_when_empty" xsi:type="boolean">true</item>
+                        </item>
+                        <item name="abt-skip-when-empty" xsi:type="array">
+                            <item name="template" xsi:type="string">Yireo_AdditionalBlockTemplateTestFixture::marker/after.phtml</item>
+                            <item name="position" xsi:type="string">after</item>
+                        </item>
+                    </argument>
+                </arguments>
+            </block>
+        </referenceContainer>
+    </body>
+</page>
