@@ -6,6 +6,7 @@ use Magento\Framework\View\Element\Template\Context;
 use Magento\Framework\View\Element\Template\File\Resolver;
 use Magento\Framework\View\Layout;
 use Magento\TestFramework\Helper\Bootstrap;
+use Magento\TestFramework\ObjectManager;
 use PHPUnit\Framework\TestCase;
 use Yireo\AdditionalBlockTemplate\Test\Integration\Stub\FixtureTemplateResolver;
 
@@ -22,7 +23,7 @@ class LayoutArgumentsTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $objectManager = Bootstrap::getObjectManager();
+        $objectManager = $this->getTestObjectManager();
         $this->originalResolver = $objectManager->get(Resolver::class);
         $this->originalContext = $objectManager->get(Context::class);
         $objectManager->addSharedInstance($objectManager->create(FixtureTemplateResolver::class), Resolver::class);
@@ -31,7 +32,7 @@ class LayoutArgumentsTest extends TestCase
 
     protected function tearDown(): void
     {
-        $objectManager = Bootstrap::getObjectManager();
+        $objectManager = $this->getTestObjectManager();
         $objectManager->addSharedInstance($this->originalContext, Context::class);
         $objectManager->addSharedInstance($this->originalResolver, Resolver::class);
         parent::tearDown();
@@ -155,5 +156,13 @@ class LayoutArgumentsTest extends TestCase
         $layout->generateElements();
 
         return (string)preg_replace('/\s+/', '', (string)$layout->renderElement('abt.test.block'));
+    }
+
+    private function getTestObjectManager(): ObjectManager
+    {
+        $objectManager = Bootstrap::getObjectManager();
+        $this->assertInstanceOf(ObjectManager::class, $objectManager);
+
+        return $objectManager;
     }
 }

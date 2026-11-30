@@ -9,7 +9,7 @@ use Magento\Framework\Exception\ValidatorException;
 use Magento\Framework\View\Element\Template;
 use Magento\Framework\View\Element\Template\Context;
 use Magento\TestFramework\Helper\Bootstrap;
-use Magento\Theme\Block\Html\Footer;
+use Magento\Theme\Block\Html\Header;
 use PHPUnit\Framework\TestCase;
 use Yireo\AdditionalBlockTemplate\Observer\AddAdditionalTemplateToBlockOutput;
 use Yireo\AdditionalBlockTemplate\Test\Integration\Stub\FixtureTemplateResolver;
@@ -107,8 +107,14 @@ class AddAdditionalTemplateToBlockOutputTest extends TestCase
                 preg_replace('/\s+/', '', (string)$cache->load($cacheKey))
             );
 
-            $block->setTemplate('Yireo_AdditionalBlockTemplate::fixture/empty.phtml');
-            $this->assertSame($html, $block->toHtml());
+            $cachedBlock = $this->createBlock('Yireo_AdditionalBlockTemplate::fixture/empty.phtml', [
+                'first' => ['template' => 'Yireo_AdditionalBlockTemplate::fixture/after.phtml'],
+            ]);
+            $cachedBlock->addData([
+                'cache_key' => 'yireo_additional_block_template_integration',
+                'cache_lifetime' => 300,
+            ]);
+            $this->assertSame($html, $cachedBlock->toHtml());
 
             $block->setData('additional_templates', [
                 'second' => [
@@ -127,17 +133,25 @@ class AddAdditionalTemplateToBlockOutputTest extends TestCase
 
     public function testResolvesRealModuleTemplate(): void
     {
-        $block = Bootstrap::getObjectManager()->create(Footer::class);
-        $block->setTemplate('Magento_Theme::html/footer.phtml');
+        $block = Bootstrap::getObjectManager()->create(Header::class, [
+            'data' => [
+                'template' => 'Magento_Theme::html/header.phtml',
+                'show_part' => 'welcome',
+                'copyright' => 'ABT copyright',
+            ],
+        ]);
         $originalHtml = (string)$block->toHtml();
-        $this->assertStringContainsString('<div class="footer-container">', $originalHtml);
+        $this->assertStringContainsString('<li class="greet welcome"', $originalHtml);
         $this->assertStringNotContainsString('<small class="copyright">', $originalHtml);
 
         $block->setData('additional_templates', 'Magento_Theme::html/copyright.phtml');
         $html = (string)$block->toHtml();
 
         $this->assertStringStartsWith($originalHtml, $html);
-        $this->assertStringContainsString('<small class="copyright">', substr($html, strlen($originalHtml)));
+        $this->assertSame(
+            '<smallclass="copyright"><span>ABTcopyright</span></small>',
+            preg_replace('/\s+/', '', substr($html, strlen($originalHtml)))
+        );
     }
 
     public function testMissingTemplateIsSkippedInDefaultMode(): void
@@ -186,12 +200,12 @@ class AddAdditionalTemplateToBlockOutputTest extends TestCase
     public function testCustomTemplateBlockSubclass(): void
     {
         $block = $this->createBlock('Yireo_AdditionalBlockTemplate::fixture/main.phtml', [
-            'footer' => ['template' => 'Yireo_AdditionalBlockTemplate::fixture/nest.phtml', 'position' => 'nest'],
-        ], Footer::class);
+            'header' => ['template' => 'Yireo_AdditionalBlockTemplate::fixture/nest.phtml', 'position' => 'nest'],
+        ], Header::class);
 
-        $this->assertInstanceOf(Footer::class, $block);
+        $this->assertInstanceOf(Header::class, $block);
         $this->assertSame(
-            '<divclass="main">main<spanclass="nest">footer</span></div>',
+            '<divclass="main">main<spanclass="nest">header</span></div>',
             preg_replace('/\s+/', '', (string)$block->toHtml())
         );
         $this->assertNull($block->getData('additional_template_name'));
@@ -207,10 +221,12 @@ class AddAdditionalTemplateToBlockOutputTest extends TestCase
             'resolver' => $objectManager->create(FixtureTemplateResolver::class),
         ]);
 
-        $block = $objectManager->create($blockClass, ['context' => $context]);
-        $block->setTemplate($template);
-        $block->setData('additional_templates', $additionalTemplates);
-
-        return $block;
+        return $objectManager->create($blockClass, [
+            'context' => $context,
+            'data' => [
+                'template' => $template,
+                'additional_templates' => $additionalTemplates,
+            ],
+        ]);
     }
 }

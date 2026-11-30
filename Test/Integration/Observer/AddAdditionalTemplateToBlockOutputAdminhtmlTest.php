@@ -26,9 +26,13 @@ class AddAdditionalTemplateToBlockOutputAdminhtmlTest extends TestCase
         $context = $objectManager->create(Context::class, [
             'resolver' => $objectManager->create(FixtureTemplateResolver::class),
         ]);
-        $block = $objectManager->create(Template::class, ['context' => $context]);
-        $block->setTemplate('Yireo_AdditionalBlockTemplate::fixture/main.phtml');
-        $block->setData('additional_templates', 'Yireo_AdditionalBlockTemplate::fixture/after.phtml');
+        $block = $objectManager->create(Template::class, [
+            'context' => $context,
+            'data' => [
+                'template' => 'Yireo_AdditionalBlockTemplate::fixture/main.phtml',
+                'additional_templates' => 'Yireo_AdditionalBlockTemplate::fixture/after.phtml',
+            ],
+        ]);
 
         $this->assertSame('<divclass="main">main</div>', preg_replace('/\s+/', '', (string)$block->toHtml()));
     }
