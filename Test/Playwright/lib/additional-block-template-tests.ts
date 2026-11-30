@@ -33,7 +33,7 @@ export function defineAdditionalBlockTemplateTests(theme: string) {
         }
     });
 
-    test('renders each marker exactly once on both homepage requests', async function ({page}) {
+    test('renders each marker exactly once on repeated homepage requests', async function ({page}) {
         const names = [...Object.values(copyrightMarkers), 'default', 'abt-render-when-empty'];
         for (const load of ['first', 'second']) {
             if (load === 'second') {

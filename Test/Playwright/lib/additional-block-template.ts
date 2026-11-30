@@ -41,7 +41,8 @@ export async function configureTheme(page: Page, theme: string) {
 
     expect(response.ok(), 'Configure endpoint succeeded').toBe(true);
     const themeErrors = data.result?.theme?.errors ?? [];
-    test.skip(themeErrors.some(error => error.includes('not found')), `Theme "${theme}" is not installed`);
+    const themeMissing = themeErrors.some(error => error.includes('not found'));
+    test.skip(themeMissing && !process.env.CI, `Theme "${theme}" is not installed`);
     expect(themeErrors, 'Configure theme errors').toEqual([]);
 }
 
