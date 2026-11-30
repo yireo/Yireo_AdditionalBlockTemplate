@@ -6,6 +6,7 @@ use Magento\Framework\DataObject;
 use Magento\Framework\Event\Observer;
 use Magento\Framework\View\Element\AbstractBlock;
 use Magento\Framework\View\Element\Template;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Yireo\AdditionalBlockTemplate\Observer\AddAdditionalTemplateToBlockOutput;
@@ -73,6 +74,7 @@ class AddAdditionalTemplateToBlockOutputTest extends TestCase
     /**
      * @dataProvider getInvalidItems
      */
+    #[DataProvider('getInvalidItems')]
     public function testInvalidItemsAreSkipped(mixed $item)
     {
         $block = $this->createBlock(['x' => $item]);
@@ -121,6 +123,7 @@ class AddAdditionalTemplateToBlockOutputTest extends TestCase
     /**
      * @dataProvider getNestCases
      */
+    #[DataProvider('getNestCases')]
     public function testNest(string $html, string $expected)
     {
         $block = $this->createBlock(['x' => ['template' => 'Foo_Bar::n.phtml', 'position' => 'nest']]);
@@ -204,6 +207,7 @@ class AddAdditionalTemplateToBlockOutputTest extends TestCase
     /**
      * @dataProvider getTemplateIdentifiers
      */
+    #[DataProvider('getTemplateIdentifiers')]
     public function testValidTemplateIdentifiers(string $identifier, bool $isValid): void
     {
         $block = $this->createBlock(['x' => ['template' => $identifier]]);
@@ -227,6 +231,7 @@ class AddAdditionalTemplateToBlockOutputTest extends TestCase
     /**
      * @dataProvider getRenderWhenEmptyValues
      */
+    #[DataProvider('getRenderWhenEmptyValues')]
     public function testRenderWhenEmptyValues(bool|string $value, bool $renders): void
     {
         $block = $this->createBlock(['x' => ['template' => 'Foo_Bar::a.phtml', 'render_when_empty' => $value]]);
