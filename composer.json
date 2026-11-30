@@ -10,6 +10,7 @@
         "php": ">=8.2 <8.6"
     },
     "require-dev": {
+        "magento/module-theme": "^101.1",
         "phpunit/phpunit": "^10.5",
         "yireo/magento2-integration-test-helper": "~0.0"
     },
