@@ -6,6 +6,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.0.6] - 10 December 2026
+
 ## [0.0.5] - 25 November 2026
 ### Added
 - Support for PHP 8.5
