@@ -8,8 +8,8 @@
     "components": [],
     "config": [],
     "tests": {
-        "unit": 13,
-        "integration": 5,
+        "unit": 24,
+        "integration": 15,
         "functional": 0
     },
     "module_name": "Yireo_AdditionalBlockTemplate",
