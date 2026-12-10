@@ -1,4 +1,6 @@
 <?php declare(strict_types=1);
+
+/** @version 0.0.6 */
 $tag = $block->getNameInLayout() === 'footer-copyright' ? 'span' : 'div';
 ?>
 <<?= $escaper->escapeHtml($tag) ?> data-abt-position="after" data-abt-name="<?= $escaper->escapeHtmlAttr($block->getAdditionalTemplateName()) ?>"></<?= $escaper->escapeHtml($tag) ?>>
